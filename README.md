@@ -1,12 +1,21 @@
-# Jarvis Terminal Bot
+# Jarvis Assistant
 
-A small, dependency-free terminal chatbot written in Python.
+A small, dependency-free assistant with a terminal bot and a web chat interface.
 
-## Run
+## Run in the terminal
 
 ```bash
 python3 jarvis.py
 ```
+
+## Run the web app locally
+
+```bash
+python3 app.py
+```
+
+Open `http://localhost:10000` in a browser. The service uses Render's `PORT`
+environment variable when deployed.
 
 ## Try
 
@@ -27,5 +36,14 @@ key.
 ## Test
 
 ```bash
-python3 -m unittest test_jarvis.py
+python3 -m unittest
 ```
+
+## Deploy on Render
+
+This repository includes a `render.yaml` Blueprint. In Render, choose **New**
+→ **Blueprint**, connect `princeuntouchable01/Jarvis`, and apply the Blueprint.
+Render builds and starts the web service from the included configuration. After
+deployment, open the service URL to use the chat page. The `/healthz` endpoint
+is used for health checks. Research requires outbound internet access to
+Wikipedia.

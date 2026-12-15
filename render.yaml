@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: jarvis
+    runtime: python
+    buildCommand: python -m compileall -q .
+    startCommand: python app.py
+    healthCheckPath: /healthz

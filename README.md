@@ -14,10 +14,15 @@ python3 jarvis.py
 - `time`
 - `date`
 - `calculate 12 * 5 + 3`
+- `research solar energy`
 - `joke`
 - `echo hello`
 - `help`
 - `exit`
+
+Research searches English Wikipedia and returns up to three short article
+introductions with source links. It requires an internet connection and no API
+key.
 
 ## Test
 

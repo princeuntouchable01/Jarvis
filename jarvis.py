@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import ast
+import json
 import operator
 import random
 from datetime import datetime
+from urllib.error import URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 
 NAME = "Jarvis"
@@ -49,6 +53,57 @@ def calculate(expression: str) -> str:
         return f"Calculation failed: {error}"
 
 
+def research(topic: str) -> str:
+    """Search Wikipedia and return concise source extracts with citations."""
+    topic = topic.strip()
+    if not topic:
+        return "Please provide a topic, for example: research renewable energy."
+
+    params = urlencode(
+        {
+            "action": "query",
+            "generator": "search",
+            "gsrsearch": topic,
+            "gsrlimit": 3,
+            "prop": "extracts|info",
+            "exintro": 1,
+            "explaintext": 1,
+            "inprop": "url",
+            "format": "json",
+            "formatversion": 2,
+        }
+    )
+    request = Request(
+        f"https://en.wikipedia.org/w/api.php?{params}",
+        headers={"User-Agent": "JarvisTerminalBot/1.0 (educational research assistant)"},
+    )
+
+    try:
+        with urlopen(request, timeout=10) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except (URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as error:
+        return f"Research failed: {error}"
+
+    pages = data.get("query", {}).get("pages", [])
+    if not pages:
+        return f"No Wikipedia sources found for '{topic}'."
+
+    results = [f"Research results for: {topic} (Wikipedia)\n"]
+    for index, page in enumerate(pages, start=1):
+        title = page.get("title", "Untitled")
+        extract = " ".join(page.get("extract", "").split())
+        if len(extract) > 500:
+            extract = extract[:497].rsplit(" ", 1)[0] + "..."
+        if not extract:
+            extract = "No summary is available for this page."
+        results.append(
+            f"{index}. {title}\n"
+            f"   {extract}\n"
+            f"   Source: {page.get('fullurl', 'https://en.wikipedia.org/')}"
+        )
+    return "\n".join(results)
+
+
 def respond(message: str) -> str | None:
     text = message.strip().lower()
 
@@ -61,7 +116,7 @@ def respond(message: str) -> str | None:
     if text in {"help", "commands", "what can you do"}:
         return (
             "I can tell you the time or date, calculate basic expressions, "
-            "tell a joke, echo text, or say goodbye."
+            "research a topic on Wikipedia, tell a joke, echo text, or say goodbye."
         )
     if text in {"time", "what time is it"}:
         return datetime.now().strftime("The time is %H:%M:%S.")
@@ -70,6 +125,10 @@ def respond(message: str) -> str | None:
     if text.startswith("calculate ") or text.startswith("calc "):
         expression = message.strip().split(maxsplit=1)[1]
         return calculate(expression)
+    if text == "research":
+        return research("")
+    if text.startswith("research "):
+        return research(message.strip()[len("research "):])
     if text in {"joke", "tell me a joke"}:
         return random.choice(JOKES)
     if text.startswith("echo "):
